@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Sotish — {{ p.name }}{% endblock %}
+
+{% block content %}
+<div class="page-card fade-up" style="max-width:520px;">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <div style="width:44px;height:44px;border-radius:12px;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">💰</div>
+    <div>
+      <h2 style="margin:0;font-size:1.35rem;">Sotish</h2>
+      <p style="margin:0;color:var(--muted);font-size:0.82rem;">{{ p.name }}</p>
+    </div>
+  </div>
+
+  <!-- Mahsulot ma'lumotlari -->
+  <div style="background:#f8fafc;border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem;border:1px solid var(--border);">
+    <div class="row g-2 align-items-center">
+      {% if p.image %}
+      <div class="col-auto">
+        <img src="{{ url_for('static', filename='uploads/' + clean_image_path(p.image)) }}"
+             alt="{{ p.name }}"
+             style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid var(--border);">
+      </div>
+      {% endif %}
+      <div class="col">
+        <div style="font-weight:600;font-size:0.95rem;">{{ p.name }}</div>
+        {% if p.category %}
+          <div style="font-size:0.78rem;color:var(--muted);">{{ p.category }}</div>
+        {% endif %}
+        <div style="margin-top:0.25rem;">
+          <span style="font-weight:700;color:var(--primary-d);">{{ "{:,}".format(p.price) }} so'm</span>
+          &nbsp;·&nbsp;
+          {% if p.quantity <= 5 %}
+            <span style="color:#b45309;font-size:0.82rem;font-weight:500;">⚠️ {{ p.quantity }} dona qoldi</span>
+          {% else %}
+            <span style="color:#16a34a;font-size:0.82rem;font-weight:500;">✅ {{ p.quantity }} dona mavjud</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form method="post" id="sellForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label">Sotiladigan miqdor *</label>
+      <input class="form-control" name="qty" type="number" id="qtyInput"
+             value="1" min="1" max="{{ p.quantity }}" required
+             oninput="calcTotal()">
+      <div class="form-text">Maksimal: {{ p.quantity }} dona</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Sotuv birlik narxi (so'm) *</label>
+      <input class="form-control" name="unit_price" type="number" id="priceInput"
+             value="{{ p.price }}" min="0" required
+             oninput="calcTotal()">
+    </div>
+
+    <!-- Jami hisob -->
+    <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:12px;padding:1rem 1.2rem;
+                margin-bottom:1.5rem;border:1px solid #bbf7d0;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:0.85rem;color:#15803d;font-weight:500;">💵 Jami summa:</span>
+      <span id="totalDisplay" style="font-size:1.25rem;font-weight:700;color:#15803d;">
+        {{ "{:,}".format(p.price) }} so'm
+      </span>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-success" style="border-radius:10px;font-weight:600;padding:0.55rem 1.5rem;flex:1;" type="submit">
+        <i class="bi bi-bag-check me-1"></i> Sotishni tasdiqlash
+      </button>
+      <a class="btn btn-light" style="border-radius:10px;font-weight:500;" href="{{ url_for('index') }}">
+        <i class="bi bi-x-lg"></i>
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function calcTotal() {
+    const qty   = parseInt(document.getElementById('qtyInput').value)   || 0;
+    const price = parseInt(document.getElementById('priceInput').value) || 0;
+    const total = qty * price;
+    document.getElementById('totalDisplay').textContent =
+      total.toLocaleString('uz-UZ') + ' so\'m';
+  }
+  // Sahifa ochilganda ham hisoblash
+  calcTotal();
+</script>
+{% endblock %}

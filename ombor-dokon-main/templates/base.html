@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ombor Tizimi{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary:   #6366f1;
+      --primary-d: #4f46e5;
+      --success:   #10b981;
+      --danger:    #ef4444;
+      --warning:   #f59e0b;
+      --info:      #3b82f6;
+      --dark:      #0f172a;
+      --card-bg:   #ffffff;
+      --bg:        #f1f5f9;
+      --sidebar:   #0f172a;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --border:    #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      background: var(--dark) !important;
+      padding: 0.75rem 1.5rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #fff !important;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      letter-spacing: -0.3px;
+    }
+    .navbar-brand .brand-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-d));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .nav-search input {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+      border-radius: 10px;
+      padding: 0.45rem 1rem;
+      min-width: 260px;
+      transition: all 0.2s;
+    }
+    .nav-search input::placeholder { color: rgba(255,255,255,0.4); }
+    .nav-search input:focus {
+      background: rgba(255,255,255,0.14);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.25);
+      color: #fff;
+      outline: none;
+    }
+    .nav-search .btn-search {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.45rem 1rem;
+      font-size: 0.875rem;
+      transition: background 0.2s;
+    }
+    .nav-search .btn-search:hover { background: var(--primary-d); }
+
+    /* ── NAV BUTTONS ── */
+    .btn-nav {
+      border-radius: 10px;
+      font-size: 0.825rem;
+      font-weight: 500;
+      padding: 0.42rem 0.9rem;
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      transition: all 0.2s;
+      border: none;
+      text-decoration: none;
+    }
+    .btn-nav-add    { background: var(--primary);  color: #fff; }
+    .btn-nav-add:hover { background: var(--primary-d); color:#fff; transform: translateY(-1px); }
+    .btn-nav-sales  { background: var(--warning);  color: #fff; }
+    .btn-nav-sales:hover { filter: brightness(1.1); color:#fff; transform: translateY(-1px); }
+    .btn-nav-csv    { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.15); }
+    .btn-nav-csv:hover { background: rgba(255,255,255,0.18); color:#fff; transform: translateY(-1px); }
+
+    /* ── STAT CARDS ── */
+    .stat-card {
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+      border: none;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .stat-card .icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; flex-shrink: 0;
+    }
+    .stat-card .label { font-size: 0.78rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-card .value { font-size: 1.45rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+
+    .stat-blue   { background: #eff6ff; } .stat-blue .icon   { background:#dbeafe; color: var(--info); }
+    .stat-green  { background: #f0fdf4; } .stat-green .icon  { background:#dcfce7; color: var(--success); }
+    .stat-purple { background: #f5f3ff; } .stat-purple .icon { background:#ede9fe; color: var(--primary); }
+    .stat-amber  { background: #fffbeb; } .stat-amber .icon  { background:#fef3c7; color: var(--warning); }
+
+    /* ── PRODUCT CARDS ── */
+    .product-card {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      overflow: hidden;
+      transition: transform 0.22s, box-shadow 0.22s;
+      height: 100%;
+    }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
+    .product-card img {
+      height: 190px;
+      object-fit: cover;
+      width: 100%;
+      background: #f8fafc;
+    }
+    .product-card .no-img {
+      height: 190px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+      color: var(--muted); font-size: 3rem;
+    }
+    .product-card .card-body { padding: 1rem 1.1rem 0.75rem; }
+    .product-card .card-title {
+      font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .product-card .badge-cat {
+      background: #ede9fe; color: var(--primary-d);
+      border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; font-weight: 500;
+    }
+    .product-card .price {
+      font-size: 1.15rem; font-weight: 700; color: var(--primary-d);
+      margin: 0.4rem 0 0.1rem;
+    }
+    .product-card .qty-badge {
+      font-size: 0.78rem; font-weight: 500;
+      padding: 2px 9px; border-radius: 20px;
+    }
+    .qty-ok  { background: #dcfce7; color: #16a34a; }
+    .qty-low { background: #fef3c7; color: #b45309; }
+    .qty-out { background: #fee2e2; color: #dc2626; }
+
+    .card-footer-actions {
+      display: flex; gap: 0.4rem;
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border);
+      background: #fafafa;
+    }
+    .btn-act {
+      flex: 1; border: none; border-radius: 9px;
+      font-size: 0.78rem; font-weight: 500;
+      padding: 0.4rem 0;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;
+      cursor: pointer; transition: all 0.18s; text-decoration: none;
+    }
+    .btn-edit   { background: #ede9fe; color: var(--primary-d); }
+    .btn-edit:hover { background: var(--primary-d); color: #fff; }
+    .btn-sell   { background: #dcfce7; color: #16a34a; }
+    .btn-sell:hover { background: var(--success); color: #fff; }
+    .btn-del    { background: #fee2e2; color: var(--danger); }
+    .btn-del:hover { background: var(--danger); color: #fff; }
+
+    /* ── FORM PAGES ── */
+    .page-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+      padding: 2.5rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .page-card h2 { font-weight: 700; font-size: 1.5rem; margin-bottom: 1.5rem; }
+    .form-label { font-weight: 500; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .form-control, .form-select {
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: 0.55rem 0.9rem;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
+    }
+
+    /* ── ALERTS ── */
+    .alert { border-radius: 12px; border: none; font-size: 0.9rem; }
+    .alert-success { background: #f0fdf4; color: #15803d; }
+    .alert-danger  { background: #fef2f2; color: #b91c1c; }
+
+    /* ── TABLE ── */
+    .fancy-table { background: var(--card-bg); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+    .fancy-table thead { background: var(--dark); color: #fff; }
+    .fancy-table thead th { padding: 0.85rem 1rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; border: none; }
+    .fancy-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    .fancy-table tbody tr:hover { background: #f8fafc; }
+    .fancy-table tbody td { padding: 0.75rem 1rem; font-size: 0.875rem; vertical-align: middle; border: none; }
+
+    /* ── SECTION HEADER ── */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .section-header h4 { font-weight: 700; font-size: 1.15rem; margin: 0; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+    .empty-state i { font-size: 3.5rem; opacity: 0.3; display: block; margin-bottom: 1rem; }
+    .empty-state p { font-size: 0.95rem; }
+
+    /* ── FOOTER ── */
+    footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.8rem; margin-top: 2rem; }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeInUp 0.35s ease both; }
+    .fade-up-d1 { animation-delay: 0.05s; }
+    .fade-up-d2 { animation-delay: 0.10s; }
+    .fade-up-d3 { animation-delay: 0.15s; }
+    .fade-up-d4 { animation-delay: 0.20s; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid gap-3 flex-wrap">
+    <a class="navbar-brand" href="{{ url_for('index') }}">
+      <div class="brand-icon">📦</div>
+      Ombor Tizimi
+    </a>
+
+    {% if current_user.is_authenticated %}
+    <form class="nav-search d-flex gap-2" method="GET" action="{{ url_for('index') }}">
+      <input type="search" name="q" placeholder="🔍  Mahsulot qidirish..."
+             value="{{ q if q is defined else '' }}" autocomplete="off">
+      <button class="btn-search" type="submit">Qidirish</button>
+    </form>
+
+    <div class="d-flex gap-2 flex-wrap ms-auto align-items-center">
+      <a class="btn-nav btn-nav-add" href="{{ url_for('add') }}">
+        <i class="bi bi-plus-lg"></i> Yangi mahsulot
+      </a>
+      <a class="btn-nav btn-nav-sales" href="{{ url_for('sales_log') }}">
+        <i class="bi bi-receipt"></i> Sotuvlar
+      </a>
+      <form action="{{ url_for('export_products_csv') }}" method="get" style="display:inline;">
+        <button class="btn-nav btn-nav-csv" type="submit">
+          <i class="bi bi-download"></i> CSV
+        </button>
+      </form>
+      <div class="ms-2 ps-2 border-start border-secondary d-flex align-items-center gap-2">
+        <span class="badge bg-secondary-subtle text-light border border-secondary" style="font-size: 0.75rem;">
+          <i class="bi bi-person-fill"></i> {{ current_user.username }}
+        </span>
+        <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger" style="border-radius: 8px;" title="Chiqish">
+          <i class="bi bi-box-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="container my-4">
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ 'success' if category=='success' else 'danger' }} alert-dismissible fade show fade-up" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<footer>© 2025 Ombor Tizimi &mdash; Barcha huquqlar himoyalangan</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

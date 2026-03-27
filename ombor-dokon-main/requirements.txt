@@ -1,0 +1,6 @@
+Flask
+Flask-SQLAlchemy
+pytz
+pyOpenSSL
+Flask-Login
+Flask-WTF

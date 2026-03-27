@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Kirish — Ombor Tizimi{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" style="margin-top: 10vh;">
+  <div class="col-md-4 fade-up">
+    <div class="page-card">
+      <div class="text-center mb-4">
+        <div style="width:64px;height:64px;border-radius:16px;background:var(--sidebar);display:inline-flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:1rem;box-shadow:0 4px 12px rgba(0,0,0,0.15);">📦</div>
+        <h2 style="margin:0;">Tizimga kirish</h2>
+        <p class="text-muted" style="font-size:0.85rem;margin-top:0.5rem;">Faqat root foydalanuvchisi uchun</p>
+      </div>
+
+      <form method="post">
+        <!-- CSRF Token -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label class="form-label">Foydalanuvchi nomi</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-person"></i></span>
+            <input class="form-control border-start-0 ps-0" name="username" placeholder="root" required autofocus>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Parol</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control border-start-0 ps-0" name="password" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" style="padding:0.75rem;font-weight:600;border-radius:12px;">
+          <i class="bi bi-box-arrow-in-right me-2"></i> Kirish
+        </button>
+      </form>
+    </div>
+    
+    <div class="text-center mt-3 text-muted" style="font-size: 0.75rem;">
+      <i class="bi bi-shield-lock-fill me-1"></i> Aloqa AES-256 va TLS 1.3 bilan shifrlangan
+    </div>
+  </div>
+</div>
+{% endblock %}

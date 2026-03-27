@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Mahsulotlar — Ombor Tizimi{% endblock %}
+
+{% block content %}
+
+<!-- Statistika kartalar -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3 fade-up fade-up-d1">
+    <div class="stat-card stat-blue">
+      <div class="icon"><i class="bi bi-box-seam"></i></div>
+      <div>
+        <div class="label">Mahsulot turi</div>
+        <div class="value">{{ stats.total_products }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 fade-up fade-up-d2">
+    <div class="stat-card stat-green">
+      <div class="icon"><i class="bi bi-layers"></i></div>
+      <div>
+        <div class="label">Jami dona</div>
+        <div class="value">{{ "{:,}".format(stats.total_quantity) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 fade-up fade-up-d3">
+    <div class="stat-card stat-purple">
+      <div class="icon"><i class="bi bi-bag-check"></i></div>
+      <div>
+        <div class="label">Sotuv soni</div>
+        <div class="value">{{ stats.total_sales }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 fade-up fade-up-d4">
+    <div class="stat-card stat-amber">
+      <div class="icon"><i class="bi bi-cash-coin"></i></div>
+      <div>
+        <div class="label">Jami daromad</div>
+        <div class="value" style="font-size:1.1rem">{{ "{:,}".format(stats.total_revenue) }} so'm</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mahsulotlar ro'yxati -->
+<div class="section-header fade-up">
+  <h4>
+    {% if q %}
+      🔍 "{{ q }}" bo'yicha natijalar
+    {% else %}
+      📦 Barcha mahsulotlar
+    {% endif %}
+    <span class="badge rounded-pill ms-2"
+          style="background:#ede9fe;color:#4f46e5;font-size:0.75rem;font-weight:600;">
+      {{ products | length }}
+    </span>
+  </h4>
+  {% if q %}
+    <a href="{{ url_for('index') }}" class="btn-nav btn-nav-csv" style="text-decoration:none;">
+      <i class="bi bi-x-lg"></i> Tozalash
+    </a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% for p in products %}
+  <div class="col-sm-6 col-lg-4 col-xl-3 fade-up">
+    <div class="product-card">
+      {% if p.image %}
+        <img src="{{ url_for('static', filename='uploads/' + clean_image_path(p.image)) }}"
+             alt="{{ p.name }}" loading="lazy">
+      {% else %}
+        <div class="no-img"><i class="bi bi-image"></i></div>
+      {% endif %}
+
+      <div class="card-body">
+        <div class="card-title" title="{{ p.name }}">{{ p.name }}</div>
+        {% if p.category %}
+          <span class="badge-cat">{{ p.category }}</span>
+        {% endif %}
+        <div class="price">{{ "{:,}".format(p.price) }} so'm</div>
+        {% if p.quantity == 0 %}
+          <span class="qty-badge qty-out"><i class="bi bi-x-circle me-1"></i>Tugadi</span>
+        {% elif p.quantity <= 5 %}
+          <span class="qty-badge qty-low"><i class="bi bi-exclamation-triangle me-1"></i>{{ p.quantity }} dona qoldi</span>
+        {% else %}
+          <span class="qty-badge qty-ok"><i class="bi bi-check-circle me-1"></i>{{ p.quantity }} dona</span>
+        {% endif %}
+      </div>
+
+      <div class="card-footer-actions">
+        <a href="{{ url_for('edit', id=p.id) }}" class="btn-act btn-edit">
+          <i class="bi bi-pencil"></i> Tahrir
+        </a>
+        {% if p.quantity > 0 %}
+        <a href="{{ url_for('sell', id=p.id) }}" class="btn-act btn-sell">
+          <i class="bi bi-bag-plus"></i> Sotish
+        </a>
+        {% else %}
+        <span class="btn-act" style="background:#f1f5f9;color:#94a3b8;cursor:not-allowed;">
+          <i class="bi bi-bag-plus"></i> Sotish
+        </span>
+        {% endif %}
+        <form action="{{ url_for('delete', id=p.id) }}" method="post"
+              onsubmit="return confirm('\'{{ p.name }}\' mahsulotini o\'chirasizmi?');"
+              style="flex:1;display:flex;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn-act btn-del" type="submit" style="width:100%">
+            <i class="bi bi-trash"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <div class="col-12">
+      <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <p>{% if q %}Bu so'rov bo'yicha mahsulot topilmadi.{% else %}Hali hech qanday mahsulot qo'shilmagan.{% endif %}</p>
+        <a href="{{ url_for('add') }}" class="btn-nav btn-nav-add" style="display:inline-flex;margin-top:0.5rem;">
+          <i class="bi bi-plus-lg"></i> Birinchi mahsulotni qo'shish
+        </a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
